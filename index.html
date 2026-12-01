@@ -154,6 +154,9 @@
   .frame img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease),opacity .4s;display:block}
   .frame:hover img{transform:scale(1.06)}
   .frame iframe{width:100%;height:100%;border:0;display:block}
+  /* Instagram embed = 54px profile bar + 4:5 box with the 9:16 video centred in it.
+     Oversize and shift it so only the video shows inside the 9:16 frame. */
+  .frame.ig iframe{position:absolute;top:-54px;left:-21.12%;width:142.24%;height:calc(100% + 54px)}
   .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(to top,rgba(10,10,12,.55),rgba(10,10,12,.05))}
   .play .circle{width:64px;height:64px;border-radius:50%;background:rgba(255,90,38,.92);display:flex;align-items:center;justify-content:center;transition:.35s var(--ease);box-shadow:0 8px 30px rgba(0,0,0,.4)}
   .frame:hover .play .circle{transform:scale(1.12);background:var(--accent)}
@@ -286,6 +289,8 @@
       </div>
       <div class="filters" id="filters">
         <button class="filter active" data-f="all">All</button>
+        <button class="filter" data-f="ai">AI Edits</button>
+        <button class="filter" data-f="ads">Meta Ads</button>
         <button class="filter" data-f="talking">Talking Head</button>
         <button class="filter" data-f="event">Event / Aftermovie</button>
         <button class="filter" data-f="podcast">Podcast</button>
@@ -368,6 +373,12 @@
 <script>
   /* ---- video data ---- */
   const videos = [
+    {cat:'ai', ig:'Dfe27dBtK5O', t:'AI Edit — 01', tc:'AI EDIT', v:true},
+    {cat:'ai', ig:'DfxF3RnBAyA', t:'AI Edit — 02', tc:'AI EDIT', v:true},
+    {cat:'ai', ig:'DfMO8Opy5RI', t:'AI Edit — 03', tc:'AI EDIT', v:true},
+    {cat:'ads', drive:'1-3nuAn39LP1aZNxn_fhKT2GkgB0krXHB', t:'Meta Ad — 01', tc:'META AD', v:true},
+    {cat:'ads', drive:'13F4S2SE-X1j89UUepFHHzz2iqBfaT9yT', t:'Meta Ad — 02', tc:'META AD', v:true},
+    {cat:'ads', drive:'1NU3pwr-HBnTCkZL83hlBzlmM2pYcnPIF', t:'Meta Ad — 03', tc:'META AD', v:true},
     {cat:'talking', id:'V5tsbb5jXkY', t:'Talking Head — Ep. 01', tc:'TALKING'},
     {cat:'talking', id:'qG7o1S9ULUs', t:'Talking Head — Ep. 02', tc:'TALKING'},
     {cat:'talking', id:'QLuc_MPHRho', t:'Talking Head — Ep. 03', tc:'TALKING'},
@@ -392,6 +403,12 @@
         frame = `<div class="frame">
           <iframe src="https://drive.google.com/file/d/${v.drive}/preview" allow="autoplay" allowfullscreen loading="lazy"></iframe>
         </div>`;
+      } else if(v.ig){
+        // Instagram reel — plays inline, profile bar cropped out via .frame.ig
+        frame = `<div class="frame ig">
+          <iframe src="https://www.instagram.com/reel/${v.ig}/embed/" title="${v.t}" scrolling="no"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </div>`;
       } else {
         // YouTube — clickable thumbnail that opens the video on YouTube in a new tab.
         // This is reliable everywhere; inline embeds fail on local files / sandboxed pages (Error 153).
@@ -403,8 +420,8 @@
           </div></div>
         </a>`;
       }
-      const link = v.id ? `https://youtu.be/${v.id}` : `https://drive.google.com/file/d/${v.drive}/view`;
-      const corner = `<a class="tc mono" href="${link}" target="_blank" rel="noopener" title="Open in new tab">0${i+1} ↗</a>`;
+      const link = v.id ? `https://youtu.be/${v.id}` : v.ig ? `https://www.instagram.com/reel/${v.ig}/` : `https://drive.google.com/file/d/${v.drive}/view`;
+      const corner = `<a class="tc mono" href="${link}" target="_blank" rel="noopener" title="Open in new tab">${String(i+1).padStart(2,'0')} ↗</a>`;
       return `<article class="card${vert}" data-cat="${v.cat}">
         ${frame}
         <div class="card-meta">
@@ -424,7 +441,7 @@
     document.querySelectorAll('.filter').forEach(f=>f.classList.remove('active'));
     b.classList.add('active');
     const f = b.dataset.f;
-    document.querySelectorAll('.card').forEach(c=>{
+    grid.querySelectorAll('.card').forEach(c=>{
       c.classList.toggle('hide', f!=='all' && c.dataset.cat!==f);
     });
   });
